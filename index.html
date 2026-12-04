@@ -201,7 +201,7 @@
     .zoom-note { position: absolute; bottom: 14vh; left: 0; right: 0; text-align: center; padding: 0 24px; font-size: clamp(1.1rem, 2vw, 1.5rem); font-weight: 600; opacity: var(--zn, 0); transform: translateY(calc((1 - var(--zn, 0)) * 30px)); }
     .zoom-note span { color: var(--muted); }
 
-    .detail { background: var(--black); padding: 40px 0 120px; }
+    .detail { background: var(--black); padding: 40px 0 120px; overflow: hidden; }
     .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; min-height: 720px; }
     .pills { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
     .pill {
@@ -286,12 +286,12 @@
       <a href="#inicio" class="brand"><img src="icon.png" alt="" />AnnyReVance</a>
       <nav class="nav-links" aria-label="Secciones">
         <a href="#nuevo">Novedades</a>
-        <a href="#pantalla">Pantalla completa</a>
+        <a href="#pantalla" class="full-only">Pantalla completa</a>
         <a href="#detalle">En detalle</a>
         <a href="#mas">Más</a>
         <a href="#faq">Preguntas</a>
       </nav>
-      <a href="AnnyReVance.apk" class="nav-cta">Descargar</a>
+      <a href="AnnyReVance.apk" download class="nav-cta">Descargar</a>
     </div>
   </header>
 
@@ -312,7 +312,7 @@
         <h1 class="hero-title">Tu música.<br />A otro nivel.</h1>
         <p class="hero-sub">Ecualizador, letras en vivo, mezclas para ti y tu año musical.</p>
         <div class="hero-actions">
-          <a href="AnnyReVance.apk" class="btn">
+          <a href="AnnyReVance.apk" download class="btn">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg>
             Descargar gratis
           </a>
@@ -337,12 +337,12 @@
       </div>
     </section>
 
-    <section class="graphite" id="pantalla">
+    <section class="graphite full-only" id="pantalla">
       <div class="wrap sec-head"><h2 class="sec-title rv">Gira el teléfono.<br />Que suene en grande.</h2></div>
     </section>
-    <section class="land-sec">
+    <section class="land-sec full-only">
       <div class="wrap land-wrap rv">
-        <div class="phone land"><div class="screen"><img class="shot" src="shot-full.jpg" alt="Pantalla completa de AnnyReVance con letras en vivo y video de fondo" /></div></div>
+        <div class="phone land"><div class="screen"><img class="shot" src="shot-full.jpg" onerror="document.querySelectorAll('.full-only').forEach(function(e){e.remove()})" alt="Pantalla completa de AnnyReVance con letras en vivo y video de fondo" /></div></div>
       </div>
       <p class="land-cap rv" style="--d:.1s"><strong>Pantalla completa</strong> con la letra en vivo y el video de tu artista de fondo.</p>
     </section>
@@ -466,7 +466,7 @@
       <div class="wrap stats">
         <div class="rv"><div class="stat-num">$0</div><div class="stat-label">Gratis para descargar</div></div>
         <div class="rv" style="--d:.1s"><div class="stat-num"><span data-count="8">8</span>+</div><div class="stat-label">Funciona desde Android 8.0</div></div>
-        <div class="rv" style="--d:.2s"><div class="stat-num">3.4<small style="font-size:.4em"> MB</small></div><div class="stat-label">Ligera y rápida</div></div>
+        <div class="rv" style="--d:.2s"><div class="stat-num">3.6<small style="font-size:.4em"> MB</small></div><div class="stat-label">Ligera y rápida</div></div>
       </div>
     </section>
 
@@ -506,7 +506,7 @@
       <div class="wrap">
         <h2 class="rv">Descárgala.<br />Es gratis.</h2>
         <p class="rv" style="--d:.1s">AnnyReVance 1.1: ecualizador, letras en vivo, mezclas para ti y tu año musical.</p>
-        <a href="AnnyReVance.apk" class="btn rv" style="--d:.2s">
+        <a href="AnnyReVance.apk" download class="btn rv" style="--d:.2s">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg>
           Descargar AnnyReVance 1.1
         </a>
@@ -531,7 +531,7 @@
   <footer>
     <div class="wrap">
       <span>Creado y desarrollado por AnnyMzyes (AndyK).</span>
-      <span>AnnyReVance 1.1. <a href="privacy.html" style="color:inherit">Política de privacidad</a>.</span>
+      <span>AnnyReVance 1.1.<!-- Cuando exista privacy.html: <a href="privacy.html" style="color:inherit">Política de privacidad</a> --></span>
     </div>
   </footer>
 
