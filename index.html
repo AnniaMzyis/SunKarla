@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AnnyReVance — Tu música, a otro nivel</title>
+  <meta name="description" content="AnnyReVance: reproductor de música para Android con ecualizador, letras sincronizadas, mezclas para ti, estadísticas y videos por artista. Gratis." />
+  <meta name="theme-color" content="#000000" />
+  <link rel="icon" href="icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /*
+      VOICE: el lanzamiento de un producto de audio, sobrio y brillante, como la página de V-MODS.
+      IDEA: la onda del logo: una señal que recorre la página y "suena" en cada sección.
+      PICTURE: el teléfono con la app real (reproductor, letras, ecualizador, mezclas, estadísticas).
+      COLOUR and TYPE: negro, plata del logo, cian eléctrico y azul profundo; Inter / SF.
+      LAYOUT: igual que V-MODS: portada, novedades con zoom, detalle interactivo, preguntas, descarga.
+    */
+    :root {
+      --black: #000000;
+      --graphite: #0B1018;
+      --pill: #18202C;
+      --pill-hover: #222C3A;
+      --text: #F5F7FA;
+      --muted: #8A94A3;
+      --cyan: #2FD4FF;
+      --blue: #1E6FD9;
+      --deep: #0E2A4A;
+      --silver: linear-gradient(180deg, #FFFFFF 0%, #C9D1DB 45%, #7F8A99 100%);
+      --flow: linear-gradient(90deg, #DCE3EC 0%, #2FD4FF 22%, #1E6FD9 45%, #9FE9FF 62%, #2FD4FF 82%, #DCE3EC 100%);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --wrap: 1080px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--black); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased; line-height: 1.47; overflow-x: hidden;
+    }
+    a { color: inherit; }
+    :focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; border-radius: 8px; }
+    .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 24px; }
+
+    /* ---------- Navegación ---------- */
+    .nav {
+      position: fixed; inset: 0 0 auto 0; z-index: 50;
+      background: rgba(0, 0, 0, 0.6); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      transform: translateY(-100%); animation: navIn 0.9s var(--ease) 0.2s forwards;
+    }
+    @keyframes navIn { to { transform: translateY(0); } }
+    .nav-inner { height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 700; letter-spacing: -0.02em; }
+    .brand img { width: 28px; height: 28px; border-radius: 8px; }
+    .nav-links { display: flex; gap: 28px; font-size: 13px; }
+    .nav-links a { text-decoration: none; color: #C8CED8; transition: color 0.2s; }
+    .nav-links a:hover { color: #fff; }
+    .nav-cta { text-decoration: none; font-size: 12px; font-weight: 600; color: #001018; background: var(--cyan); padding: 6px 14px; border-radius: 99px; transition: background 0.2s; }
+    .nav-cta:hover { background: #8FE6FF; }
+
+    /* ---------- Portada ---------- */
+    .hero { min-height: 100vh; min-height: 100svh; position: relative; overflow: hidden; display: flex; align-items: flex-end; padding: 120px 0 88px; }
+    .hero-light {
+      position: absolute; top: -20%; left: 50%; width: 900px; height: 900px; transform: translateX(-50%);
+      background: radial-gradient(circle, rgba(47, 212, 255, 0.24) 0%, rgba(30, 111, 217, 0.14) 38%, transparent 66%);
+      filter: blur(20px); pointer-events: none; animation: breathe 7s ease-in-out infinite;
+    }
+    @keyframes breathe { 50% { opacity: 0.6; transform: translateX(-50%) scale(1.08); } }
+    .rings { position: absolute; inset: 0; pointer-events: none; opacity: 0.35;
+      background: repeating-radial-gradient(circle at 70% 40%, transparent 0 38px, rgba(130, 170, 220, 0.12) 39px 40px); }
+    .hero-phone { position: absolute; top: 60px; right: 6%; --hx: 0%; transform: translateX(var(--hx)) rotate(-24deg) translateY(-140%); opacity: 0; animation: phoneIn 1.8s var(--ease) 0.4s forwards; }
+    @keyframes phoneIn { to { opacity: 1; transform: translateX(var(--hx)) rotate(-24deg) translateY(0); } }
+    .hero > .wrap { width: 100%; }
+    .hero-copy { position: relative; z-index: 2; }
+    .hero-logo { width: 72px; height: 72px; border-radius: 18px; box-shadow: 0 0 40px rgba(47, 212, 255, 0.35); opacity: 0; animation: up 1s var(--ease) 1.1s forwards; }
+    .hero-kicker { font-size: clamp(1.2rem, 2.2vw, 1.6rem); font-weight: 600; margin-top: 16px; opacity: 0; animation: up 1s var(--ease) 1.2s forwards; }
+    .hero-title {
+      font-size: clamp(3rem, 8.4vw, 6.4rem); font-weight: 700; letter-spacing: -0.045em; line-height: 1.02; margin: 6px 0 14px;
+      background: var(--flow); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+      opacity: 0; animation: up 1.1s var(--ease) 1.35s forwards, flow 10s linear infinite;
+    }
+    .hero-sub { font-size: clamp(1.15rem, 2vw, 1.5rem); font-weight: 600; max-width: 34ch; opacity: 0; animation: up 1s var(--ease) 1.55s forwards; }
+    .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 24px; margin-top: 30px; opacity: 0; animation: up 1s var(--ease) 1.75s forwards; }
+    .hero-meta { color: var(--muted); font-size: 14px; }
+    @keyframes up { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
+    @keyframes flow { to { background-position: 300% 0; } }
+    .btn {
+      display: inline-flex; align-items: center; gap: 10px; background: var(--cyan); color: #001018; text-decoration: none;
+      font-size: 17px; font-weight: 700; padding: 13px 26px; border-radius: 99px; min-height: 44px;
+      transition: background 0.25s, transform 0.3s var(--ease), box-shadow 0.3s;
+    }
+    .btn:hover { background: #8FE6FF; transform: scale(1.04); box-shadow: 0 0 40px 2px rgba(47, 212, 255, 0.4); }
+    .btn svg { width: 18px; height: 18px; }
+
+    /* ---------- Teléfono ---------- */
+    .phone {
+      width: 300px; aspect-ratio: 9 / 19.2; border-radius: 48px; padding: 11px;
+      background: linear-gradient(145deg, #3A404A, #0E1014 45%, #2A303A);
+      box-shadow: 0 0 0 1.5px #4A5260, 0 40px 90px rgba(0, 0, 0, 0.9), 0 0 80px rgba(47, 212, 255, 0.18);
+      position: relative;
+    }
+    .phone::before {
+      content: ""; position: absolute; inset: -1px; border-radius: 49px; padding: 1px;
+      background: linear-gradient(160deg, rgba(47, 212, 255, 0.9), transparent 35%, transparent 70%, rgba(220, 227, 236, 0.7));
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none;
+    }
+    .screen { width: 100%; height: 100%; border-radius: 38px; overflow: hidden; position: relative; background: #070B12; }
+    .punch { position: absolute; top: 12px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: #000; box-shadow: inset 0 0 0 2px #1a1e24; z-index: 5; }
+    .app { position: absolute; inset: 0; padding: 38px 16px 16px; display: flex; flex-direction: column; gap: 10px; font-size: 11px; }
+    .app-bg { position: absolute; inset: 0; background: radial-gradient(ellipse at 30% 20%, rgba(30, 111, 217, 0.55), transparent 60%), radial-gradient(ellipse at 80% 80%, rgba(47, 212, 255, 0.25), transparent 60%), #070B12; z-index: -1; }
+    .app-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+    .app-top strong { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; }
+    .app-chip { font-size: 10px; font-weight: 700; padding: 3px 9px; border-radius: 99px; background: rgba(47, 212, 255, 0.16); color: #8FE6FF; }
+    .glass { background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 16px; padding: 12px; backdrop-filter: blur(10px); }
+    .glass h4 { font-size: 12px; font-weight: 700; margin-bottom: 3px; }
+    .glass p { color: var(--muted); font-size: 10px; }
+    .art { width: 100%; aspect-ratio: 1; border-radius: 16px; overflow: hidden; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6); }
+    .art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .track b { font-size: 15px; display: block; }
+    .track span { color: #B7C0CC; font-size: 12px; }
+    .prog { height: 4px; border-radius: 99px; background: rgba(255, 255, 255, 0.15); overflow: hidden; }
+    .prog i { display: block; height: 100%; width: 38%; background: #fff; border-radius: inherit; animation: prog 14s linear infinite; }
+    @keyframes prog { from { width: 8%; } to { width: 92%; } }
+    .ctrl { display: flex; justify-content: space-around; align-items: center; padding: 4px 10px; }
+    .ctrl svg { width: 22px; height: 22px; fill: #fff; }
+    .ctrl .big { width: 34px; height: 34px; }
+    .wave { display: flex; gap: 3px; align-items: center; height: 22px; }
+    .wave i { flex: 1; background: linear-gradient(180deg, var(--cyan), var(--blue)); border-radius: 2px; animation: bar 1.1s ease-in-out infinite; }
+    @keyframes bar { 0%, 100% { height: 25%; } 50% { height: 100%; } }
+    .lyr p { font-size: 15px; font-weight: 800; line-height: 1.3; color: rgba(255, 255, 255, 0.32); margin-bottom: 8px; }
+    .lyr p.on { color: rgba(255, 255, 255, 0.45); background: linear-gradient(90deg, #fff 0 50%, rgba(255, 255, 255, 0.45) 62%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: sing 4s linear infinite; text-shadow: 0 0 18px rgba(255, 255, 255, 0.25); }
+    @keyframes sing { from { background-position: 100% 0; } to { background-position: 0 0; } }
+    .dots { display: flex; gap: 8px; margin: 2px 0 10px; }
+    .dots i { width: 10px; height: 10px; border-radius: 50%; background: rgba(255, 255, 255, 0.35); animation: dot 1.8s ease-in-out infinite; }
+    .dots i:nth-child(2) { animation-delay: 0.3s; } .dots i:nth-child(3) { animation-delay: 0.6s; }
+    @keyframes dot { 50% { background: #fff; transform: scale(1.2); } }
+    .eq { display: flex; justify-content: space-between; align-items: flex-end; height: 150px; padding: 8px 4px 0; }
+    .eq div { width: 14px; height: 100%; border-radius: 99px; background: rgba(255, 255, 255, 0.08); position: relative; }
+    .eq div i { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 99px; background: linear-gradient(0deg, var(--blue), var(--cyan)); }
+    .eq div b { position: absolute; left: -3px; right: -3px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px rgba(47, 212, 255, 0.7); }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tabs span { padding: 5px 10px; border-radius: 99px; background: rgba(255, 255, 255, 0.07); color: var(--muted); font-weight: 600; font-size: 10px; }
+    .tabs .sel { background: var(--cyan); color: #001018; }
+    .mixes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .mix { aspect-ratio: 1; border-radius: 14px; padding: 8px; display: flex; align-items: flex-end; font-weight: 800; font-size: 11px; line-height: 1.15;
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.05), transparent 40%), linear-gradient(0deg, var(--blue), var(--deep)); }
+    .mix:nth-child(2) { background: linear-gradient(0deg, #0E7FA6, #13324F); }
+    .mix:nth-child(3) { background: linear-gradient(0deg, #3B4B66, #151C28); }
+    .mix:nth-child(4) { background: linear-gradient(0deg, #2FD4FF, #1E6FD9); color: #001018; }
+    .why { color: #8FE6FF; font-size: 9.5px; }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .row .sq { width: 30px; height: 30px; border-radius: 6px; background: linear-gradient(135deg, var(--blue), var(--deep)); flex-shrink: 0; }
+    .row b { font-size: 11px; display: block; }
+    .bars { display: flex; align-items: flex-end; gap: 4px; height: 90px; }
+    .bars i { flex: 1; border-radius: 4px 4px 2px 2px; background: linear-gradient(0deg, var(--blue), var(--cyan)); transform-origin: bottom; }
+    .app.view.show .bars i { animation: grow 1.2s var(--ease) both; }
+    @keyframes grow { from { transform: scaleY(0); } }
+    .bigstat { font-size: 30px; font-weight: 800; letter-spacing: -0.03em; background: var(--silver); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .vid { flex: 1; border-radius: 16px; position: relative; overflow: hidden; background: #000; }
+    .vid i { position: absolute; inset: -40%; background: conic-gradient(from 0deg, #1E6FD9, #2FD4FF, #0E2A4A, #9FE9FF, #1E6FD9); filter: blur(30px); opacity: 0.7; animation: spin 9s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .vid span { position: absolute; left: 12px; bottom: 12px; font-weight: 800; font-size: 14px; }
+    .ok { color: #4ADE80; font-weight: 700; font-size: 13px; }
+    .app-nav {
+      position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 4; display: grid; grid-template-columns: repeat(4, 1fr); text-align: center;
+      background: rgba(18, 24, 34, 0.85); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 18px; padding: 9px 4px; font-size: 9.5px; color: var(--muted); font-weight: 600;
+    }
+    .app-nav span { display: flex; flex-direction: column; align-items: center; gap: 4px; transition: color 0.3s; }
+    .app-nav span::before { content: ""; width: 18px; height: 18px; border-radius: 6px; background: #232B38; transition: background 0.3s; }
+    .app-nav span.on { color: #fff; }
+    .app-nav span.on::before { background: var(--cyan); box-shadow: 0 0 14px rgba(47, 212, 255, 0.6); }
+    .shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+    .land-sec { background: var(--black); padding: 20px 0 120px; overflow: hidden; }
+    .land-wrap { display: flex; justify-content: center; position: relative; }
+    .land-wrap::before { content: ""; position: absolute; width: 900px; height: 500px; top: 50%; left: 50%; transform: translate(-50%, -50%); background: radial-gradient(ellipse, rgba(47, 212, 255, 0.18), transparent 65%); pointer-events: none; }
+    .phone.land { width: min(900px, 100%); aspect-ratio: 2.22; border-radius: 40px; padding: 10px; }
+    .phone.land::before { border-radius: 41px; }
+    .phone.land .screen { border-radius: 30px; }
+    .land-cap { text-align: center; color: var(--muted); font-size: 17px; margin-top: 28px; padding: 0 24px; }
+    .land-cap strong { color: #fff; }
+    .app.view { opacity: 0; transform: scale(0.96) translateY(10px); transition: opacity 0.45s var(--ease), transform 0.55s var(--ease); pointer-events: none; }
+    .app.view.show { opacity: 1; transform: none; }
+
+    /* ---------- Secciones ---------- */
+    section { position: relative; }
+    .graphite { background: var(--graphite); }
+    .sec-head { padding: 110px 24px 56px; display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
+    .sec-title { font-size: clamp(2.2rem, 5vw, 3.5rem); font-weight: 700; letter-spacing: -0.035em; line-height: 1.06; text-wrap: balance; }
+    .sec-link { color: #8FE6FF; text-decoration: none; font-size: 17px; display: inline-flex; align-items: center; gap: 6px; }
+    .sec-link:hover { text-decoration: underline; }
+    .zoom { height: 260vh; background: var(--black); }
+    .zoom-stick { position: sticky; top: 0; height: 100vh; display: grid; place-items: center; overflow: hidden; }
+    .zoom-text {
+      font-size: clamp(2.6rem, 8.6vw, 7.6rem); font-weight: 700; letter-spacing: -0.045em; line-height: 1.04; text-align: center;
+      background: var(--flow); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+      animation: flow 8s linear infinite; transform: scale(var(--z, 5)); will-change: transform; padding: 0 12px;
+    }
+    .zoom-note { position: absolute; bottom: 14vh; left: 0; right: 0; text-align: center; padding: 0 24px; font-size: clamp(1.1rem, 2vw, 1.5rem); font-weight: 600; opacity: var(--zn, 0); transform: translateY(calc((1 - var(--zn, 0)) * 30px)); }
+    .zoom-note span { color: var(--muted); }
+
+    .detail { background: var(--black); padding: 40px 0 120px; }
+    .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; min-height: 720px; }
+    .pills { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+    .pill {
+      border: 0; cursor: pointer; text-align: left; color: var(--text); font: inherit; background: var(--pill); border-radius: 28px; padding: 15px 22px 15px 16px;
+      display: grid; grid-template-columns: 26px 1fr; column-gap: 12px; align-items: center; max-width: 400px; min-height: 44px;
+      transition: background 0.3s, padding 0.5s var(--ease), border-radius 0.5s var(--ease), opacity 1s var(--ease), transform 1s var(--ease);
+    }
+    .pill:hover { background: var(--pill-hover); }
+    .pill-ic { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid #fff; display: grid; place-items: center; transition: transform 0.45s var(--ease), background 0.3s; }
+    .pill-ic svg { width: 12px; height: 12px; }
+    .pill-name { font-size: 17px; font-weight: 600; }
+    .pill-desc { grid-column: 2; font-size: 15px; color: #C3CAD4; line-height: 1.45; max-height: 0; opacity: 0; overflow: hidden; transition: max-height 0.5s var(--ease), opacity 0.4s, margin 0.5s var(--ease); }
+    .pill-desc strong { color: #fff; font-weight: 600; }
+    .pill[aria-expanded="true"] { border-radius: 24px; padding: 20px 24px 22px 18px; background: #1C2532; }
+    .pill[aria-expanded="true"] .pill-ic { transform: rotate(45deg); background: #fff; }
+    .pill[aria-expanded="true"] .pill-ic svg { stroke: #000; }
+    .pill[aria-expanded="true"] .pill-desc { max-height: 170px; opacity: 1; margin-top: 8px; }
+    .detail-stage { display: flex; justify-content: center; position: relative; perspective: 1200px; }
+    .detail-stage::before { content: ""; position: absolute; width: 520px; height: 520px; top: 50%; left: 50%; transform: translate(-50%, -50%); background: radial-gradient(circle, rgba(47, 212, 255, 0.2), rgba(30, 111, 217, 0.1) 45%, transparent 68%); pointer-events: none; }
+    .detail-stage .phone { width: 320px; }
+
+    .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; padding-bottom: 120px; }
+    .card { background: #000; border-radius: 28px; padding: 32px; display: flex; flex-direction: column; gap: 8px; border: 1px solid rgba(255, 255, 255, 0.07); transition: border-color 0.3s; }
+    .card:hover { border-color: rgba(47, 212, 255, 0.45); }
+    .card svg { width: 40px; height: 40px; margin-bottom: 8px; }
+    .card h3 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+    .card p { color: #AEB6C2; font-size: 15px; }
+
+    .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; padding-top: 120px; padding-bottom: 120px; text-align: center; }
+    .stat-num { font-size: clamp(3.2rem, 7vw, 5.5rem); font-weight: 700; letter-spacing: -0.05em; line-height: 1; background: var(--silver); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .stat-label { color: var(--muted); font-size: 17px; margin-top: 10px; }
+
+    .faq { max-width: 820px; padding-bottom: 120px; }
+    .faq details { border-bottom: 1px solid #1F2733; }
+    .faq summary { list-style: none; cursor: pointer; padding: 26px 0; font-size: clamp(1.1rem, 2vw, 1.35rem); font-weight: 600; display: flex; justify-content: space-between; gap: 20px; align-items: center; }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::after { content: "+"; font-size: 28px; font-weight: 300; color: var(--muted); transition: transform 0.4s var(--ease), color 0.3s; }
+    .faq details[open] summary::after { transform: rotate(45deg); color: var(--cyan); }
+    .faq details p { color: #AEB6C2; font-size: 17px; padding: 0 0 26px; max-width: 64ch; animation: up 0.5s var(--ease); }
+    .faq code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.82em; color: #8FE6FF; overflow-wrap: anywhere; }
+    .copy { margin-top: 10px; font: inherit; font-size: 14px; font-weight: 600; color: #001018; background: var(--cyan); border: 0; border-radius: 99px; padding: 8px 16px; cursor: pointer; min-height: 36px; }
+
+    .final { text-align: center; padding: 140px 0 120px; overflow: hidden; }
+    .final::before { content: ""; position: absolute; left: 50%; bottom: -380px; width: 1100px; height: 700px; transform: translateX(-50%); background: radial-gradient(ellipse, rgba(47, 212, 255, 0.28), rgba(30, 111, 217, 0.14) 45%, transparent 70%); pointer-events: none; }
+    .final h2 { font-size: clamp(2.6rem, 7vw, 5.2rem); font-weight: 700; letter-spacing: -0.045em; line-height: 1.04; background: var(--flow); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: flow 10s linear infinite; }
+    .final p { color: var(--muted); font-size: 19px; margin: 16px auto 34px; max-width: 46ch; }
+    .final .btn { font-size: 19px; padding: 16px 32px; position: relative; }
+    .socials { display: flex; justify-content: center; gap: 28px; flex-wrap: wrap; margin-top: 44px; position: relative; }
+    .socials a { color: #C8CED8; text-decoration: none; font-size: 16px; display: inline-flex; align-items: center; gap: 8px; transition: color 0.2s; min-height: 44px; }
+    .socials a:hover { color: #fff; }
+    .socials svg { width: 20px; height: 20px; }
+    footer { border-top: 1px solid #141A22; padding: 28px 0 40px; color: #6B7482; font-size: 13px; }
+    footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+    .rv { opacity: 0; transform: translateY(40px); transition: opacity 1s var(--ease), transform 1s var(--ease); transition-delay: var(--d, 0s); }
+    .rv.in { opacity: 1; transform: none; }
+    .pill.rv.in { transition-delay: 0s; }
+
+    @media (max-width: 860px) {
+      .nav-links { display: none; }
+      .hero { padding-bottom: 64px; }
+      .hero-phone { right: auto; left: 50%; --hx: -30%; }
+      .hero-phone .phone { width: 230px; }
+      .detail-grid { grid-template-columns: 1fr; min-height: 0; }
+      .detail-stage { order: -1; }
+      .detail-stage .phone { width: 270px; }
+      .pill { max-width: none; width: 100%; }
+      .cards, .stats { grid-template-columns: 1fr; }
+      .stats { gap: 56px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+      .rv { opacity: 1; transform: none; }
+      .zoom { height: auto; } .zoom-stick { position: relative; height: 70vh; } .zoom-text { transform: none; } .zoom-note { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a href="#inicio" class="brand"><img src="icon.png" alt="" />AnnyReVance</a>
+      <nav class="nav-links" aria-label="Secciones">
+        <a href="#nuevo">Novedades</a>
+        <a href="#pantalla">Pantalla completa</a>
+        <a href="#detalle">En detalle</a>
+        <a href="#mas">Más</a>
+        <a href="#faq">Preguntas</a>
+      </nav>
+      <a href="AnnyReVance.apk" class="nav-cta">Descargar</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="inicio">
+      <div class="rings"></div>
+      <div class="hero-light"></div>
+
+      <div class="hero-phone" aria-hidden="true">
+        <div class="phone">
+          <div class="screen"><img class="shot" src="shot-player.jpg" alt="" /></div>
+        </div>
+      </div>
+
+      <div class="wrap hero-copy">
+        <img class="hero-logo" src="logo.jpg" alt="Logo de AnnyReVance" />
+        <p class="hero-kicker">AnnyReVance</p>
+        <h1 class="hero-title">Tu música.<br />A otro nivel.</h1>
+        <p class="hero-sub">Ecualizador, letras en vivo, mezclas para ti y tu año musical.</p>
+        <div class="hero-actions">
+          <a href="AnnyReVance.apk" class="btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg>
+            Descargar gratis
+          </a>
+          <span class="hero-meta">Versión 1.1, 3.6 MB, Android 8.0 o superior</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="graphite" id="nuevo">
+      <div class="wrap sec-head">
+        <h2 class="sec-title rv">Mira lo que hace.</h2>
+        <a href="#detalle" class="sec-link rv" style="--d:.1s">Verlo en detalle
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12l4 4 4-4"/></svg>
+        </a>
+      </div>
+    </section>
+
+    <section class="zoom" aria-label="Lo principal de AnnyReVance">
+      <div class="zoom-stick">
+        <p class="zoom-text" id="zoomText">Suena mejor.<br />Se ve increíble.</p>
+        <p class="zoom-note" id="zoomNote">Toda tu música, en tu teléfono. <span>Sin cuentas ni anuncios.</span></p>
+      </div>
+    </section>
+
+    <section class="graphite" id="pantalla">
+      <div class="wrap sec-head"><h2 class="sec-title rv">Gira el teléfono.<br />Que suene en grande.</h2></div>
+    </section>
+    <section class="land-sec">
+      <div class="wrap land-wrap rv">
+        <div class="phone land"><div class="screen"><img class="shot" src="shot-full.jpg" alt="Pantalla completa de AnnyReVance con letras en vivo y video de fondo" /></div></div>
+      </div>
+      <p class="land-cap rv" style="--d:.1s"><strong>Pantalla completa</strong> con la letra en vivo y el video de tu artista de fondo.</p>
+    </section>
+
+    <section class="graphite" id="detalle">
+      <div class="wrap sec-head"><h2 class="sec-title rv">Míralo en detalle.</h2></div>
+    </section>
+
+    <section class="detail">
+      <div class="wrap detail-grid">
+        <div class="pills">
+          <button class="pill rv" data-view="v-lyrics" aria-expanded="true">
+            <span class="pill-ic"><svg viewBox="0 0 12 12" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M6 1.5v9M1.5 6h9"/></svg></span>
+            <span class="pill-name">Letras en vivo</span>
+            <span class="pill-desc"><strong>Se iluminan palabra por palabra</strong>, con la canción. Toca una línea para saltar a ese momento.</span>
+          </button>
+          <button class="pill rv" style="--d:.06s" data-view="v-eq" aria-expanded="false">
+            <span class="pill-ic"><svg viewBox="0 0 12 12" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M6 1.5v9M1.5 6h9"/></svg></span>
+            <span class="pill-name">Ecualizador</span>
+            <span class="pill-desc"><strong>5 o 10 bandas, graves, agudos y balance</strong>, con perfiles listos (Rock, Pop, Rap, Bass Boost…) y los tuyos. Más transiciones suaves entre canciones y volumen parejo.</span>
+          </button>
+          <button class="pill rv" style="--d:.12s" data-view="v-foryou" aria-expanded="false">
+            <span class="pill-ic"><svg viewBox="0 0 12 12" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M6 1.5v9M1.5 6h9"/></svg></span>
+            <span class="pill-name">Para ti</span>
+            <span class="pill-desc"><strong>Seis mezclas que se arman solas</strong> con lo que de verdad escuchas, y cada recomendación te dice por qué.</span>
+          </button>
+          <button class="pill rv" style="--d:.18s" data-view="v-stats" aria-expanded="false">
+            <span class="pill-ic"><svg viewBox="0 0 12 12" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M6 1.5v9M1.5 6h9"/></svg></span>
+            <span class="pill-name">Mi año musical</span>
+            <span class="pill-desc"><strong>Tus minutos reales, tus tops y tus récords</strong> por día, mes y año. Solo cuentan las canciones que escuchas de verdad.</span>
+          </button>
+          <button class="pill rv" style="--d:.24s" data-view="v-video" aria-expanded="false">
+            <span class="pill-ic"><svg viewBox="0 0 12 12" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M6 1.5v9M1.5 6h9"/></svg></span>
+            <span class="pill-name">Videos por artista</span>
+            <span class="pill-desc"><strong>Ponle un video de fondo a cada artista.</strong> Cuando suena otro, el fondo cambia solo con un fundido suave.</span>
+          </button>
+          <button class="pill rv" style="--d:.3s" data-view="v-org" aria-expanded="false">
+            <span class="pill-ic"><svg viewBox="0 0 12 12" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M6 1.5v9M1.5 6h9"/></svg></span>
+            <span class="pill-name">Tu biblioteca</span>
+            <span class="pill-desc"><strong>Playlists, Me gusta, artistas, álbumes, historial y estadísticas</strong> en un solo lugar. Une tus descargas en su álbum por la portada y encuentra duplicados, sin tocar tus archivos.</span>
+          </button>
+        </div>
+
+        <div class="detail-stage rv" aria-hidden="true">
+          <div class="phone" id="detailPhone">
+            <div class="screen">
+              <div class="punch"></div>
+
+              <div class="app view show" id="v-lyrics"><img class="shot" src="shot-lyrics.jpg" alt="" /></div>
+
+              <div class="app view" id="v-eq">
+                <div class="app-bg"></div>
+                <div class="app-top"><strong>Ecualizador</strong><span class="app-chip">Activo</span></div>
+                <div class="tabs"><span>Normal</span><span class="sel">Rap</span><span>Rock</span><span>Bass Boost</span></div>
+                <div class="eq" id="eqBars"></div>
+                <div class="glass"><h4>Transición 5 s</h4><p>Volumen parejo entre canciones</p></div>
+              </div>
+
+              <div class="app view" id="v-foryou">
+                <div class="app-bg"></div>
+                <div class="app-top"><strong>Para ti</strong><span class="app-chip">Mezclas</span></div>
+                <div class="mixes"><div class="mix">Mi música favorita</div><div class="mix">Descubri­mientos</div><div class="mix">Mis artistas favoritos</div><div class="mix">Mezcla aleatoria</div></div>
+                <div class="row"><span class="sq"></span><div><b>Canción recomendada</b><span class="why">Porque escuchas mucho a este artista</span></div></div>
+                <div class="row"><span class="sq"></span><div><b>Otra recomendada</b><span class="why">No la escuchas desde hace 3 meses</span></div></div>
+              </div>
+
+              <div class="app view" id="v-stats"><img class="shot" src="shot-stats.jpg" alt="" /></div>
+
+              <div class="app view" id="v-video">
+                <div class="app-top"><strong>Pantalla completa</strong><span class="app-chip">Video</span></div>
+                <div class="vid"><i></i><span>Video de tu artista</span></div>
+                <div class="glass"><h4>Cambia con cada artista</h4><p>Opacidad ajustable</p></div>
+              </div>
+
+              <div class="app view" id="v-org"><img class="shot" src="shot-library.jpg" alt="" /></div>
+
+              
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="graphite" id="mas">
+      <div class="wrap sec-head"><h2 class="sec-title rv">Y mucho más.<br />Todo pensado para ti.</h2></div>
+      <div class="wrap cards">
+        <article class="card rv">
+          <svg viewBox="0 0 40 40" fill="none" stroke="#2FD4FF" stroke-width="2.2" stroke-linecap="round"><rect x="6" y="6" width="28" height="28" rx="9"/><path d="M14 20h12M20 14v12"/></svg>
+          <h3>Temas y estilos</h3>
+          <p>Seis temas, modo claro, oscuro y AMOLED, color de la portada y tu propia imagen de fondo.</p>
+        </article>
+        <article class="card rv" style="--d:.1s">
+          <svg viewBox="0 0 40 40" fill="none" stroke="#2FD4FF" stroke-width="2.2" stroke-linecap="round"><path d="M8 12h24M8 20h16M8 28h10"/><path d="M28 24v8M24 28h8"/></svg>
+          <h3>Cola inteligente</h3>
+          <p>Reproducir a continuación, ordenar arrastrando y retomar donde lo dejaste al volver a abrir.</p>
+        </article>
+        <article class="card rv" style="--d:.2s">
+          <svg viewBox="0 0 40 40" fill="none" stroke="#2FD4FF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="6" width="16" height="28" rx="4"/><path d="M17 24h6M20 12v6"/></svg>
+          <h3>Desde la pantalla de bloqueo</h3>
+          <p>Me gusta, aleatorio y repetir sin desbloquear el teléfono.</p>
+        </article>
+        <article class="card rv">
+          <svg viewBox="0 0 40 40" fill="none" stroke="#2FD4FF" stroke-width="2.2" stroke-linecap="round"><circle cx="20" cy="20" r="13"/><path d="M20 12v8l5 4"/></svg>
+          <h3>Historial</h3>
+          <p>Lo que escuchaste, día por día. Puedes borrarlo o apagarlo cuando quieras.</p>
+        </article>
+        <article class="card rv" style="--d:.1s">
+          <svg viewBox="0 0 40 40" fill="none" stroke="#2FD4FF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="26" height="26" rx="5"/><circle cx="16" cy="16" r="3"/><path d="M33 26l-8-8-14 15"/></svg>
+          <h3>Portadas al instante</h3>
+          <p>Busca la carátula de cualquier canción y, si es de un álbum que ya tienes, únela a él en un toque.</p>
+        </article>
+        <article class="card rv" style="--d:.2s">
+          <svg viewBox="0 0 40 40" fill="none" stroke="#2FD4FF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6l12 5v8c0 8-5 13-12 15-7-2-12-7-12-15v-8z"/><path d="M15 20l4 4 7-8"/></svg>
+          <h3>Privada</h3>
+          <p>Sin cuentas ni anuncios. Tus estadísticas y recomendaciones se calculan en tu teléfono.</p>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap stats">
+        <div class="rv"><div class="stat-num">$0</div><div class="stat-label">Gratis para descargar</div></div>
+        <div class="rv" style="--d:.1s"><div class="stat-num"><span data-count="8">8</span>+</div><div class="stat-label">Funciona desde Android 8.0</div></div>
+        <div class="rv" style="--d:.2s"><div class="stat-num">3.4<small style="font-size:.4em"> MB</small></div><div class="stat-label">Ligera y rápida</div></div>
+      </div>
+    </section>
+
+    <section class="graphite" id="faq">
+      <div class="wrap sec-head"><h2 class="sec-title rv">Preguntas frecuentes.</h2></div>
+      <div class="wrap">
+        <div class="faq rv">
+          <details>
+            <summary>¿Cómo la instalo?</summary>
+            <p>Descarga el APK y ábrelo. Android te pedirá permitir "instalar apps desconocidas" para tu navegador o administrador de archivos: actívalo solo para esta instalación. Al abrir AnnyReVance, acepta el permiso de "Música y audio" para ver tus canciones.</p>
+          </details>
+          <details>
+            <summary>Play Protect me muestra un aviso. ¿Es normal?</summary>
+            <p>Sí. Pasa con las apps que no vienen de Play Store. Puedes dejar que Play Protect la analice y luego instalarla. Descárgala solo desde esta página.</p>
+          </details>
+          <details>
+            <summary>¿Cómo sé que el archivo es el original?</summary>
+            <p>Compara su huella SHA-256 con esta. Si alguien lo modificó, no coincide.<br /><code id="sha">80d53fe9a401f3bc8424ca44ba1f94d40694e9b401db3f61ca2dcdfd0e6e3659</code><br /><button class="copy" id="copySha" type="button">Copiar huella</button></p>
+          </details>
+          <details>
+            <summary>¿Modifica mis canciones?</summary>
+            <p>No. Las portadas, nombres y el orden de pistas que cambies se guardan dentro de la app. Tus archivos de música quedan tal cual.</p>
+          </details>
+          <details>
+            <summary>¿Necesito internet?</summary>
+            <p>Para escuchar tu música, no. Solo se usa para buscar letras, portadas, fotos de artistas y para descargar música libre.</p>
+          </details>
+          <details>
+            <summary>¿Estará en Play Store?</summary>
+            <p>Sí, llegará una versión más ligera a Play Store. La que descargas aquí es la versión completa.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="final">
+      <div class="wrap">
+        <h2 class="rv">Descárgala.<br />Es gratis.</h2>
+        <p class="rv" style="--d:.1s">AnnyReVance 1.1: ecualizador, letras en vivo, mezclas para ti y tu año musical.</p>
+        <a href="AnnyReVance.apk" class="btn rv" style="--d:.2s">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg>
+          Descargar AnnyReVance 1.1
+        </a>
+        <div class="socials rv" style="--d:.3s">
+          <a href="https://www.youtube.com/@AnnyMzyes999" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9l5.8 3.1z"/></svg>
+            YouTube
+          </a>
+          <a href="https://whatsapp.com/channel/0029Vb8yEV123n3g5nykAo0r" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.8 14.1c-.2.7-1.4 1.3-2 1.4-.5.1-1.2.1-1.9-.1a17 17 0 0 1-1.7-.6 13.4 13.4 0 0 1-5.1-4.5 5.8 5.8 0 0 1-1.2-3.1 3.3 3.3 0 0 1 1-2.5 1.1 1.1 0 0 1 .8-.4h.6c.2 0 .4 0 .7.5l1 2.3a.6.6 0 0 1 0 .6l-.4.6-.5.5c-.2.2-.4.4-.2.7a10 10 0 0 0 1.9 2.3 9.1 9.1 0 0 0 2.7 1.7c.3.2.5.1.7-.1l.9-1.1c.2-.3.4-.3.7-.2l2.2 1c.3.2.5.3.6.4a2.8 2.8 0 0 1-.2 1.6z"/></svg>
+            Canal de WhatsApp
+          </a>
+          <a href="https://paypal.me/AndyKuffo" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.8 5 6.1 5c2 0 3.2 1 3.9 2.1C10.700 6 11.900 5 13.900 5c3.300 0 5.200 3.400 3.700 6.800C19.500 16.400 12 21 12 21z" transform="translate(.9 0)"/></svg>
+            Apoyar el proyecto
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>Creado y desarrollado por AnnyMzyes (AndyK).</span>
+      <span>AnnyReVance 1.1. <a href="privacy.html" style="color:inherit">Política de privacidad</a>.</span>
+    </div>
+  </footer>
+
+  <script>
+  {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+    const ease = (t) => 1 - Math.pow(1 - t, 3);
+
+    // Barras del ecualizador y de las estadísticas
+    const eqVals = [72, 64, 50, 40, 46, 54, 48, 58, 66, 70];
+    document.getElementById('eqBars').innerHTML = eqVals.map((v) => `<div><i style="height:${v}%"></i><b style="bottom:calc(${v}% - 10px)"></b></div>`).join('');
+
+    // Aparición al hacer scroll
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { threshold: 0.15 });
+    document.querySelectorAll('.rv').forEach((el) => io.observe(el));
+
+    // Texto gigante que se reduce con el scroll + teléfono del inicio
+    const zoom = document.querySelector('.zoom');
+    const zoomText = document.getElementById('zoomText');
+    const zoomNote = document.getElementById('zoomNote');
+    const heroPhone = document.querySelector('.hero-phone .phone');
+    function onScroll() {
+      if (reduce) return;
+      const r = zoom.getBoundingClientRect();
+      const total = zoom.offsetHeight - innerHeight;
+      const p = clamp(-r.top / total, 0, 1);
+      zoomText.style.setProperty('--z', (5 - 4 * ease(clamp(p / 0.6, 0, 1))).toFixed(3));
+      zoomNote.style.setProperty('--zn', clamp((p - 0.55) / 0.2, 0, 1).toFixed(3));
+      if (scrollY < innerHeight * 1.2) heroPhone.style.transform = `translateY(${scrollY * 0.25}px) rotate(${scrollY * 0.02}deg)`;
+    }
+    let ticking = false;
+    addEventListener('scroll', () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => { onScroll(); ticking = false; });
+    }, { passive: true });
+    onScroll();
+
+    // Pastillas: abren su descripción y cambian la pantalla del teléfono
+    const pills = document.querySelectorAll('.pill');
+    const views = document.querySelectorAll('.app.view');
+    const phone = document.getElementById('detailPhone');
+    pills.forEach((pill) => {
+      pill.addEventListener('click', () => {
+        pills.forEach((p) => p.setAttribute('aria-expanded', p === pill ? 'true' : 'false'));
+        views.forEach((v) => v.classList.toggle('show', v.id === pill.dataset.view));
+        if (!reduce) phone.animate([{ transform: 'rotateY(0deg) scale(1)' }, { transform: 'rotateY(-10deg) scale(0.97)' }, { transform: 'rotateY(0deg) scale(1)' }], { duration: 700, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+      });
+    });
+
+    // Cifras que cuentan
+    const cio = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        cio.unobserve(e.target);
+        const end = +e.target.dataset.count;
+        if (reduce) return;
+        const t0 = performance.now();
+        const tick = (t) => {
+          const k = clamp((t - t0) / 1200, 0, 1);
+          e.target.textContent = Math.max(1, Math.round(end * ease(k)));
+          if (k < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      });
+    }, { threshold: 0.6 });
+    document.querySelectorAll('[data-count]').forEach((c) => cio.observe(c));
+
+    // Copiar la huella SHA-256
+    const copyBtn = document.getElementById('copySha');
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(document.getElementById('sha').textContent);
+        copyBtn.textContent = 'Copiada';
+      } catch (err) {
+        copyBtn.textContent = 'Selecciónala y cópiala';
+      }
+      setTimeout(() => { copyBtn.textContent = 'Copiar huella'; }, 2000);
+    });
+  }
+  </script>
+</body>
+</html>
